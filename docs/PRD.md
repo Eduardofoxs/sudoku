@@ -1,4 +1,4 @@
-# PRD · <Nombre de tu producto>
+# PRD · Sudoku
 
 > Documento de requisitos del producto (Product Requirements Document).
 > Complétalo en el Sprint 0 (historia H0.3) y pide la aprobación del profesor en un Issue.
@@ -6,32 +6,34 @@
 
 | Campo | Valor |
 | --- | --- |
-| Alumno | |
-| Proyecto n.º | |
-| Sitio de referencia | |
-| Compañero revisor | |
+| Alumno | Carlos Solórzano |
+| Proyecto n.º | 30 |
+| Sitio de referencia | Sudoku.com |
+| Compañero revisor | Por asignar |
 | URL desplegada | (se completa en el Sprint 5) |
 
 ## 1. Problema
 
-¿Qué problema real resuelve y a quién le duele? (3 a 5 líneas)
+Quienes juegan Sudoku en línea suelen enfrentarse a interfaces saturadas de anuncios, falta de persistencia de partidas o tableros estáticos sin variantes como un modo cubo. Además, muchas plataformas dependen de tableros fijos en lugar de generar y resolver retos dinámicamente. Esto afecta a jugadores y estudiantes que buscan jugar, guardar su progreso y contar con opción de modo cubo y resolución algorítmica.
 
 ## 2. Usuarios
 
-- **Usuario principal:** quién es, qué necesita, desde qué dispositivo entra.
-- **Usuario secundario:**
+- **Usuario principal:** Jugador o estudiante que quiere resolver tableros de Sudoku clásico o en modo cubo por dificultad, usar pistas/notas y guardar sus partidas desde computadora o teléfono.
+- **Usuario secundario:** Jugador recurrente o administrador que revisa historial de partidas, tiempos, estadísticas o gestiona registros del sistema.
 
 ## 3. Objetivo y métrica de éxito
 
-Ejemplo: «Un bodeguero registra una venta en menos de 10 segundos».
+Un jugador inicia o reanuda una partida de Sudoku (clásico o en modo cubo) y registra una jugada válida en menos de 2 segundos, con generación o validación de tablero en menos de 100 ms.
 
 ## 4. Alcance del MVP
 
 Entre 5 y 8 funcionalidades que SÍ entran este semestre.
 
-1.
-2.
-3.
+1. Gestión de partidas de Sudoku (crear, guardar, reanudar, validar jugadas y opción de modo cubo).
+2. Generación y resolución de tableros mediante backtracking.
+3. Catálogo de retos y niveles de dificultad.
+4. Historial, tiempos y estadísticas de partidas.
+5. Gestión de usuarios, sesiones y roles.
 
 ### Funcionalidades → carpetas de `src/` (screaming architecture)
 
@@ -39,21 +41,28 @@ Cada funcionalidad del alcance será una carpeta en `src/`. Nómbralas en inglé
 
 | Funcionalidad | Carpeta |
 | --- | --- |
-| Ejemplo: ventas | `src/sales` |
-| | |
+| Partidas y tableros (con opción de modo cubo) | `src/games` |
+| Retos y niveles de dificultad | `src/puzzles` |
+| Historial y estadísticas | `src/stats` |
+| Usuarios y autenticación | `src/users` |
+| Algoritmo de backtracking y estructuras compartidas | `src/shared` |
 
 ## 5. Fuera de alcance
 
 Lo que NO vas a construir.
 
--
+- Multijugador competitivo en tiempo real.
+- Aplicaciones móviles nativas separadas (se prioriza la web responsive).
 
 ## 6. Requisitos funcionales
 
 | ID | Requisito | Prioridad (alta, media, baja) |
 | --- | --- | --- |
-| RF-01 | | |
-| RF-02 | | |
+| RF-01 | Generar y validar tableros de Sudoku por nivel de dificultad. | alta |
+| RF-02 | Resolver tableros y ofrecer pistas mediante backtracking. | alta |
+| RF-03 | Jugar Sudoku clásico y alternar a la opción de modo cubo guardando el progreso. | alta |
+| RF-04 | Guardar y reanudar partidas respaldadas por base de datos y API propia. | alta |
+| RF-05 | Registrar usuarios, iniciar sesión y consultar historial y estadísticas. | media |
 
 ## 7. Requisitos no funcionales
 
@@ -86,8 +95,12 @@ erDiagram
 
 ## 9. Reto técnico distintivo
 
-El que te tocó en el catálogo y cómo piensas resolverlo.
+Generador y solucionador por backtracking: implementar el algoritmo con retroceso para crear tableros válidos y encontrar soluciones respetando las reglas del juego y la opción de modo cubo, apoyándose en estructuras de datos propias.
 
 ## 10. Riesgos y preguntas abiertas
 
--
+Definir cómo se presenta e interactúa el modo cubo en la interfaz y cómo se persiste el estado de la partida.
+
+Confirmar el compañero revisor asignado para completar la tabla inicial.
+
+Cuidar el rendimiento del backtracking en tableros difíciles para evitar bloqueos en la interfaz.
