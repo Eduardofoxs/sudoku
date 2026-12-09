@@ -1,7 +1,7 @@
-# Mi producto
+# Sudoku
 
-> **Alumno:** cambia este título por el nombre de tu producto y esta línea por una frase que lo explique.
-> Proyecto n.º __ del catálogo · Sitio de referencia: __ · [PRD](docs/PRD.md) · URL publicada: __
+> **Carlos Solorzano:** aplicacion web de sudoku con gestion de partidas, opcion de modo cubo.
+> Proyecto n.º 30 del catálogo · Sitio de referencia: sudoku.com · [PRD](docs/PRD.md) · URL publicada: __
 
 Plantilla del proyecto de **Lenguaje de Programación · 2026**.
 La guía completa de la actividad está en el repositorio del curso:
