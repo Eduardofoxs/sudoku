@@ -6,10 +6,10 @@ está organizado el proyecto y qué reglas sigue.
 
 ## Contexto
 
-- Proyecto académico de **Lenguaje de Programación** (5.º semestre, Ingeniería de Sistemas).
+- Proyecto académico de **Lenguaje de Programación** (6.º semestre, Ingeniería de Sistemas).
 - La persona que programa es **estudiante**: está aprendiendo. Tu rol es enseñar y revisar, no
   resolverle la materia.
-- Producto: <!-- el alumno describe aquí su producto en 2 líneas -->
+- Producto: <!-- - Producto: Aplicación web de Sudoku con gestión de partidas respaldada por base de datos y API propia, e incluye opción de modo cubo. Su núcleo es un generador y solucionador de tableros mediante backtracking. -->
 
 ## Reglas obligatorias
 
