@@ -71,24 +71,46 @@ Lo que NO vas a construir.
 - 0 errores en la consola del navegador.
 - Funciona con 10.000 registros sin congelarse.
 
-## 8. Modelo de datos
-
-Diagrama entidad-relación y tablas PostgreSQL con tipos, claves y restricciones.
-GitHub dibuja diagramas Mermaid; edita este ejemplo:
+### 8. Modelo de datos
 
 ```mermaid
 erDiagram
-  CLIENTE ||--o{ PEDIDO : hace
-  PEDIDO ||--|{ LINEA_PEDIDO : contiene
-  PRODUCTO ||--o{ LINEA_PEDIDO : aparece_en
-  CLIENTE {
+  USERS ||--o{ GAMES : juega
+  PUZZLES ||--o{ GAMES : origina
+  GAMES ||--o{ MOVES : registra
+
+  USERS {
     int id PK
-    text nombre
-    text telefono
+    text username
+    text email
+    timestamptz creado_en
   }
-  PEDIDO {
+  PUZZLES {
     int id PK
-    int cliente_id FK
+    text dificultad
+    text modo
+    text tablero_inicial
+    text solucion
+  }
+  GAMES {
+    int id PK
+    int user_id FK
+    int puzzle_id FK
+    text estado_actual
+    text notas_json
+    int tiempo_segundos
+    text estado_partida
+    timestamptz actualizado_en
+  }
+  MOVES {
+    int id PK
+    int game_id FK
+    int fila
+    int columna
+    text cara_cubo
+    int valor_anterior
+    int valor_nuevo
+    boolean es_nota
     timestamptz creado_en
   }
 ```
