@@ -3,17 +3,587 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recreación · Inicio</title>
+    <meta
+      name="description"
+      content="Ciber Sudoku 2077: juego de Sudoku clásico 9×9 y Modo Cubo con interfaz accesible estilo cyberware, sin anuncios ni rastreadores."
+    />
+    <meta name="theme-color" content="#0a0a0f" />
+    <title>Ciber Sudoku 2077 · Entrenamiento Lógico Cyberware</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='10,2 62,2 62,54 54,62 2,62 2,10' fill='%230a0a0f' stroke='%23fcee09' stroke-width='4'/%3E%3Crect x='14' y='14' width='10' height='10' fill='%23fcee09'/%3E%3Crect x='27' y='14' width='10' height='10' fill='%2300f0ff'/%3E%3Crect x='40' y='14' width='10' height='10' fill='%23fcee09'/%3E%3Crect x='14' y='27' width='10' height='10' fill='%2300f0ff'/%3E%3Crect x='27' y='27' width='10' height='10' fill='%23fcee09'/%3E%3Crect x='40' y='27' width='10' height='10' fill='%2300f0ff'/%3E%3Crect x='14' y='40' width='10' height='10' fill='%23fcee09'/%3E%3Crect x='27' y='40' width='10' height='10' fill='%2300f0ff'/%3E%3Crect x='40' y='40' width='10' height='10' fill='%23fcee09'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
   </head>
   <body>
-    <header>
-      <!-- Tu marca, no la del sitio original -->
+    <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+    <!-- Cabecera global con marca propia y navegación entre las 3 pantallas -->
+    <header class="site-header">
+      <div class="header-inner">
+        <button
+          type="button"
+          class="brand-button"
+          id="brand-home-btn"
+          aria-label="Ciber Sudoku 2077, volver a la pantalla de inicio"
+        >
+          <!-- Logotipo geométrico propio en SVG (sin assets externos) -->
+          <svg
+            class="brand-logo"
+            viewBox="0 0 64 64"
+            width="44"
+            height="44"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <polygon
+              points="10,2 62,2 62,54 54,62 2,62 2,10"
+              fill="#14141f"
+              stroke="#fcee09"
+              stroke-width="3"
+            />
+            <polyline
+              points="46,2 62,2 62,18"
+              fill="none"
+              stroke="#00f0ff"
+              stroke-width="3"
+            />
+            <rect x="13" y="13" width="10" height="10" fill="#fcee09" />
+            <rect x="27" y="13" width="10" height="10" fill="#232338" stroke="#00f0ff" stroke-width="1.5" />
+            <rect x="41" y="13" width="10" height="10" fill="#fcee09" />
+            <rect x="13" y="27" width="10" height="10" fill="#232338" stroke="#00f0ff" stroke-width="1.5" />
+            <rect x="27" y="27" width="10" height="10" fill="#00f0ff" />
+            <rect x="41" y="27" width="10" height="10" fill="#232338" stroke="#00f0ff" stroke-width="1.5" />
+            <rect x="13" y="41" width="10" height="10" fill="#fcee09" />
+            <rect x="27" y="41" width="10" height="10" fill="#232338" stroke="#00f0ff" stroke-width="1.5" />
+            <rect x="41" y="41" width="10" height="10" fill="#fcee09" />
+          </svg>
+          <span class="brand-text">
+            <span class="brand-title">CIBER SUDOKU <span class="brand-year">2077</span></span>
+            <span class="brand-tagline">LOGIC OS // PROTOCOLO NETRUNNER</span>
+          </span>
+        </button>
+
+        <nav class="screen-nav" aria-label="Navegación de pantallas">
+          <button
+            type="button"
+            class="nav-pill is-active"
+            data-nav-screen="home"
+            aria-current="page"
+          >
+            <span class="nav-code" aria-hidden="true">01</span>
+            <span>Inicio</span>
+          </button>
+          <button
+            type="button"
+            class="nav-pill"
+            data-nav-screen="game"
+          >
+            <span class="nav-code" aria-hidden="true">02</span>
+            <span>Tablero</span>
+          </button>
+          <button
+            type="button"
+            class="nav-pill"
+            data-nav-screen="summary"
+          >
+            <span class="nav-code" aria-hidden="true">03</span>
+            <span>Resumen</span>
+          </button>
+        </nav>
+      </div>
     </header>
-    <main>
-      <!-- Pantalla 1 de 3 -->
+
+    <main id="main-content" class="app-main">
+      <!-- =================================================================
+           PANTALLA 1: INICIO Y CONFIGURACIÓN DE RETO
+      ================================================================== -->
+      <section
+        id="screen-home"
+        class="screen screen-home"
+        aria-labelledby="home-heading"
+      >
+        <div class="home-layout">
+          <div class="home-config cyber-panel">
+            <div class="panel-header">
+              <span class="hud-tag">SISTEMA LISTO // CERO ANUNCIOS</span>
+              <h1 id="home-heading" tabindex="-1">Configura tu reto lógico</h1>
+              <p class="panel-lead">
+                Elige nivel de dificultad y modalidad táctica. Juega en cuadrícula clásica 9×9 o
+                despliega el <strong>Modo Cubo</strong> multicara con estado independiente por cara.
+              </p>
+            </div>
+
+            <form id="config-form" class="config-form" novalidate>
+              <!-- Selector de dificultad -->
+              <fieldset class="config-fieldset">
+                <legend class="fieldset-legend">
+                  <span class="legend-index" aria-hidden="true">01 //</span>
+                  Dificultad del tablero
+                </legend>
+                <div class="option-grid option-grid--three">
+                  <label class="cyber-choice">
+                    <input type="radio" name="difficulty" value="easy" checked />
+                    <span class="choice-body">
+                      <span class="choice-top">
+                        <span class="choice-title">Fácil</span>
+                        <span class="choice-badge">LVL 01</span>
+                      </span>
+                      <span class="choice-desc">42 pistas base · Calibración rápida</span>
+                    </span>
+                  </label>
+
+                  <label class="cyber-choice">
+                    <input type="radio" name="difficulty" value="medium" />
+                    <span class="choice-body">
+                      <span class="choice-top">
+                        <span class="choice-title">Medio</span>
+                        <span class="choice-badge">LVL 02</span>
+                      </span>
+                      <span class="choice-desc">34 pistas base · Desafío táctico</span>
+                    </span>
+                  </label>
+
+                  <label class="cyber-choice">
+                    <input type="radio" name="difficulty" value="hard" />
+                    <span class="choice-body">
+                      <span class="choice-top">
+                        <span class="choice-title">Difícil</span>
+                        <span class="choice-badge">LVL 03</span>
+                      </span>
+                      <span class="choice-desc">27 pistas base · Nivel Netrunner</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <!-- Selector de modo de juego -->
+              <fieldset class="config-fieldset">
+                <legend class="fieldset-legend">
+                  <span class="legend-index" aria-hidden="true">02 //</span>
+                  Modo de juego
+                </legend>
+                <div class="option-grid option-grid--two">
+                  <label class="cyber-choice">
+                    <input type="radio" name="mode" value="classic" checked />
+                    <span class="choice-body">
+                      <span class="choice-top">
+                        <span class="choice-title">Clásico 9×9</span>
+                        <span class="choice-badge">1 NODO</span>
+                      </span>
+                      <span class="choice-desc">Tablero estándar accesible en HTML Grid</span>
+                    </span>
+                  </label>
+
+                  <label class="cyber-choice">
+                    <input type="radio" name="mode" value="cube" />
+                    <span class="choice-body">
+                      <span class="choice-top">
+                        <span class="choice-title">Modo Cubo</span>
+                        <span class="choice-badge choice-badge--cyan">6 CARAS</span>
+                      </span>
+                      <span class="choice-desc">Cubo táctico con 6 caras navegables y estado propio</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="home-actions">
+                <button type="submit" class="btn btn-primary btn-lg" id="start-game-btn">
+                  <span>Iniciar partida</span>
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                    <path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+
+            <!-- Telemetría local mínima (solo 1 clave localStorage, sin terceros) -->
+            <div class="local-telemetry" aria-label="Historial local de la sesión">
+              <div class="telemetry-item">
+                <span class="telemetry-label">Partidas locales</span>
+                <strong class="telemetry-value" id="home-stat-games">0</strong>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-label">Mejor tiempo</span>
+                <strong class="telemetry-value" id="home-stat-best">--:--</strong>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-label">Rastreadores</span>
+                <strong class="telemetry-value telemetry-value--ok">0 activos</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Previsualización interactiva de modo / caras del Cubo -->
+          <aside class="home-preview cyber-panel" aria-labelledby="preview-heading">
+            <div class="preview-header">
+              <span class="hud-tag hud-tag--cyan" id="preview-mode-tag">VISTA PREVIA // CLÁSICO 9×9</span>
+              <h2 id="preview-heading" class="preview-title">Matriz táctica 9×9</h2>
+              <p class="preview-desc" id="preview-desc">
+                Cuadrícula única con resaltado de fila, columna, bloque 3×3 y validación instantánea.
+              </p>
+            </div>
+
+            <!-- Escena visual que cambia entre Clásico y Cubo 3D interactivo -->
+            <div class="preview-stage" id="preview-stage" data-preview-mode="classic">
+              <!-- Esquema clásico -->
+              <div class="classic-schematic" id="classic-schematic" aria-hidden="true">
+                <div class="mini-board">
+                  <span>5</span><span></span><span></span><span></span><span>7</span><span></span><span></span><span></span><span></span>
+                  <span>6</span><span></span><span></span><span>1</span><span>9</span><span>5</span><span></span><span></span><span></span>
+                  <span></span><span>9</span><span>8</span><span></span><span></span><span></span><span></span><span>6</span><span></span>
+                  <span>8</span><span></span><span></span><span></span><span>6</span><span></span><span></span><span></span><span>3</span>
+                  <span>4</span><span></span><span></span><span>8</span><span></span><span>3</span><span></span><span></span><span>1</span>
+                  <span>7</span><span></span><span></span><span></span><span>2</span><span></span><span></span><span></span><span>6</span>
+                  <span></span><span>6</span><span></span><span></span><span></span><span></span><span>2</span><span>8</span><span></span>
+                  <span></span><span></span><span></span><span>4</span><span>1</span><span>9</span><span></span><span></span><span>5</span>
+                  <span></span><span></span><span></span><span></span><span>8</span><span></span><span></span><span>7</span><span>9</span>
+                </div>
+              </div>
+
+              <!-- Cubo 3D interactivo en CSS puro -->
+              <div class="cube-scene" id="cube-scene" hidden>
+                <div class="cube-object" id="cube-object" data-active-face="0">
+                  <div class="cube-face cube-face--front" aria-hidden="true">
+                    <span class="cube-face-code">F1</span>
+                    <span class="cube-face-name">FRONTAL</span>
+                  </div>
+                  <div class="cube-face cube-face--right" aria-hidden="true">
+                    <span class="cube-face-code">F2</span>
+                    <span class="cube-face-name">DERECHA</span>
+                  </div>
+                  <div class="cube-face cube-face--top" aria-hidden="true">
+                    <span class="cube-face-code">F3</span>
+                    <span class="cube-face-name">SUPERIOR</span>
+                  </div>
+                  <div class="cube-face cube-face--left" aria-hidden="true">
+                    <span class="cube-face-code">F4</span>
+                    <span class="cube-face-name">IZQUIERDA</span>
+                  </div>
+                  <div class="cube-face cube-face--back" aria-hidden="true">
+                    <span class="cube-face-code">F5</span>
+                    <span class="cube-face-name">POSTERIOR</span>
+                  </div>
+                  <div class="cube-face cube-face--bottom" aria-hidden="true">
+                    <span class="cube-face-code">F6</span>
+                    <span class="cube-face-name">INFERIOR</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Controles interactivos de cara en Pantalla 1 -->
+            <div class="preview-cube-controls" id="preview-cube-controls">
+              <div class="preview-face-header">
+                <span class="preview-face-label">Cara inicial del cubo:</span>
+                <strong class="preview-face-current" id="preview-face-current">F1 · Frontal</strong>
+              </div>
+              <div class="face-chip-list" role="group" aria-label="Seleccionar cara de inicio en Modo Cubo">
+                <button type="button" class="face-chip is-selected" data-preview-face="0" aria-pressed="true">F1 Frontal</button>
+                <button type="button" class="face-chip" data-preview-face="1" aria-pressed="false">F2 Derecha</button>
+                <button type="button" class="face-chip" data-preview-face="2" aria-pressed="false">F3 Superior</button>
+                <button type="button" class="face-chip" data-preview-face="3" aria-pressed="false">F4 Izquierda</button>
+                <button type="button" class="face-chip" data-preview-face="4" aria-pressed="false">F5 Posterior</button>
+                <button type="button" class="face-chip" data-preview-face="5" aria-pressed="false">F6 Inferior</button>
+              </div>
+              <p class="preview-hint-note" id="preview-hint-note">
+                Tip: al elegir una cara, se activa automáticamente el Modo Cubo para inspeccionar su orientación.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           PANTALLA 2: TABLERO DE JUEGO
+      ================================================================== -->
+      <section
+        id="screen-game"
+        class="screen screen-game"
+        aria-labelledby="game-heading"
+        hidden
+      >
+        <!-- Barra HUD superior de la partida -->
+        <div class="game-hud cyber-panel">
+          <div class="hud-left">
+            <button type="button" class="btn btn-ghost btn-sm" id="back-home-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                <path d="M19 12H5m6 6-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" />
+              </svg>
+              <span>Inicio</span>
+            </button>
+            <div class="hud-session-info">
+              <h1 id="game-heading" class="hud-title" tabindex="-1">Partida activa</h1>
+              <div class="hud-badges">
+                <span class="hud-pill hud-pill--yellow" id="hud-mode-badge">CLÁSICO 9×9</span>
+                <span class="hud-pill hud-pill--cyan" id="hud-difficulty-badge">FÁCIL</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-metrics" aria-label="Métricas de la partida en vivo">
+            <div class="metric-box">
+              <span class="metric-label">Progreso</span>
+              <strong class="metric-value" id="hud-progress">0/81</strong>
+            </div>
+            <div class="metric-box" id="metric-errors-box">
+              <span class="metric-label">Errores</span>
+              <strong class="metric-value" id="hud-errors">0</strong>
+            </div>
+            <div class="metric-box metric-box--timer">
+              <span class="metric-label">Tiempo</span>
+              <div class="timer-row">
+                <strong class="metric-value" id="hud-timer" aria-live="off">00:00</strong>
+                <button
+                  type="button"
+                  class="icon-mini-btn"
+                  id="pause-timer-btn"
+                  aria-label="Pausar cronómetro"
+                  aria-pressed="false"
+                  title="Pausar o reanudar"
+                >
+                  <span id="pause-btn-symbol" aria-hidden="true">II</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selector de cara del Cubo (visible únicamente en Modo Cubo) -->
+        <div class="cube-bar cyber-panel" id="game-cube-bar" hidden>
+          <div class="cube-bar-top">
+            <div class="cube-bar-title">
+              <span class="hud-tag hud-tag--cyan">MODO CUBO ACTIVO</span>
+              <strong id="active-face-label">Cara F1 · Frontal</strong>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="next-face-btn">
+              Rotar cara →
+            </button>
+          </div>
+          <div class="cube-face-tabs" id="cube-face-tabs" role="tablist" aria-label="Selector de caras del cubo">
+            <!-- Generado dinámicamente por app.js -->
+          </div>
+        </div>
+
+        <!-- Área principal: Cuadrícula 9×9 + Panel de controles -->
+        <div class="game-workspace">
+          <div class="board-column">
+            <div class="board-frame">
+              <div
+                id="sudoku-grid"
+                class="sudoku-grid"
+                role="grid"
+                aria-label="Tablero de Sudoku 9 por 9"
+                aria-describedby="board-instructions"
+              >
+                <!-- 9 filas × 9 celdas semánticas creadas por app.js -->
+              </div>
+
+              <!-- Capa de pausa accesible -->
+              <div id="board-pause-overlay" class="pause-overlay" hidden>
+                <div class="pause-card">
+                  <span class="hud-tag">SISTEMA EN ESPERA</span>
+                  <h2>Partida en pausa</h2>
+                  <p>El cronómetro está detenido y el tablero oculto.</p>
+                  <button type="button" class="btn btn-primary" id="resume-game-btn">
+                    Reanudar partida
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p id="board-instructions" class="sr-only">
+              Usa las flechas del teclado para moverte entre celdas, los números del 1 al 9 para escribir,
+              Retroceso para borrar y la tecla N para alternar el modo Notas.
+            </p>
+          </div>
+
+          <aside class="controls-column cyber-panel" aria-label="Controles de partida">
+            <!-- Consola de estado en vivo -->
+            <div class="hud-console" role="status" aria-live="polite" id="game-status-msg">
+              Selecciona una celda vacía y elige un número del 1 al 9.
+            </div>
+
+            <!-- Herramientas rápidas -->
+            <div class="tool-grid" role="group" aria-label="Herramientas del tablero">
+              <button type="button" class="tool-btn" id="btn-undo" aria-label="Deshacer último movimiento">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                  <path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" />
+                  <path d="M4 9h10a6 6 0 1 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" />
+                </svg>
+                <span>Deshacer</span>
+              </button>
+
+              <button type="button" class="tool-btn" id="btn-erase" aria-label="Borrar celda seleccionada">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                  <path d="m7 20 12-12-5-5L3 14v6h4Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" />
+                  <path d="M13 20h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" />
+                </svg>
+                <span>Borrar</span>
+              </button>
+
+              <button
+                type="button"
+                class="tool-btn"
+                id="btn-notes"
+                aria-pressed="false"
+                aria-label="Alternar modo Notas"
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                  <path d="M4 20h4l11-11-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" />
+                  <path d="m13 7 4 4" fill="none" stroke="currentColor" stroke-width="2.2" />
+                </svg>
+                <span>Notas</span>
+                <span class="tool-state-badge" id="notes-state-badge">OFF</span>
+              </button>
+
+              <button type="button" class="tool-btn" id="btn-hint" aria-label="Solicitar una pista">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                  <path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2.2" />
+                  <path d="M9.5 19.5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" />
+                </svg>
+                <span>Pista</span>
+                <span class="tool-state-badge tool-state-badge--cyan" id="hints-count-badge">0</span>
+              </button>
+            </div>
+
+            <!-- Teclado numérico 1–9 -->
+            <div class="numpad-section">
+              <div class="numpad-header">
+                <span class="numpad-label">Teclado numérico</span>
+                <span class="numpad-sublabel" id="numpad-mode-hint">Entrada directa</span>
+              </div>
+              <div class="numpad-grid" id="numpad-grid" role="group" aria-label="Teclado numérico del 1 al 9">
+                <!-- Botones 1 a 9 generados por app.js -->
+              </div>
+            </div>
+
+            <!-- Acciones de cierre o cambio -->
+            <div class="session-actions">
+              <button type="button" class="btn btn-primary" id="finish-game-btn">
+                Completar / Ver resumen
+              </button>
+              <button type="button" class="btn btn-secondary" id="restart-same-btn">
+                Reiniciar tablero
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           PANTALLA 3: RESUMEN DE PARTIDA
+      ================================================================== -->
+      <section
+        id="screen-summary"
+        class="screen screen-summary"
+        aria-labelledby="summary-heading"
+        hidden
+      >
+        <div class="summary-card cyber-panel">
+          <div class="summary-hero">
+            <div class="summary-emblem" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="60" height="60">
+                <polygon
+                  points="32,4 58,18 58,46 32,60 6,46 6,18"
+                  fill="#14141f"
+                  stroke="#fcee09"
+                  stroke-width="3"
+                />
+                <path
+                  d="M21 33 29 41 44 23"
+                  fill="none"
+                  stroke="#00ff9c"
+                  stroke-width="4.5"
+                  stroke-linecap="square"
+                />
+              </svg>
+            </div>
+            <div class="summary-titles">
+              <span class="hud-tag hud-tag--green" id="summary-status-tag">REPORTE DE SESIÓN</span>
+              <h1 id="summary-heading" tabindex="-1">Resumen de partida</h1>
+              <p class="summary-subtitle" id="summary-subtitle">
+                Métricas completas de tu ejecución en Ciber Sudoku 2077.
+              </p>
+            </div>
+            <div class="summary-rank" aria-label="Rango obtenido">
+              <span class="rank-label">RANGO</span>
+              <strong class="rank-grade" id="summary-rank-grade">A</strong>
+            </div>
+          </div>
+
+          <!-- KPIs principales -->
+          <div class="summary-kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Tiempo total</span>
+              <strong class="kpi-value" id="summary-time">00:00</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Modo jugado</span>
+              <strong class="kpi-value kpi-value--cyan" id="summary-mode">Clásico 9×9</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Dificultad</span>
+              <strong class="kpi-value kpi-value--yellow" id="summary-difficulty">Fácil</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Precisión</span>
+              <strong class="kpi-value kpi-value--green" id="summary-accuracy">100%</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Errores</span>
+              <strong class="kpi-value" id="summary-errors">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Pistas usadas</span>
+              <strong class="kpi-value" id="summary-hints">0</strong>
+            </article>
+          </div>
+
+          <!-- Progreso detallado -->
+          <div class="summary-details">
+            <div class="detail-row">
+              <span class="detail-label">Celdas resueltas</span>
+              <strong class="detail-value" id="summary-cells">0 / 81</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="summary-progress-bar" style="width: 0%"></div>
+            </div>
+            <div class="detail-row detail-row--sub">
+              <span class="detail-label">Jugadas registradas</span>
+              <strong class="detail-value" id="summary-moves">0</strong>
+            </div>
+          </div>
+
+          <!-- Desglose por caras (solo en Modo Cubo) -->
+          <div class="summary-cube-breakdown" id="summary-cube-breakdown" hidden>
+            <h2 class="breakdown-title">Estado por cara del Cubo</h2>
+            <div class="breakdown-grid" id="summary-cube-grid">
+              <!-- Rellenado dinámicamente por app.js -->
+            </div>
+          </div>
+
+          <!-- Botones finales -->
+          <div class="summary-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="play-again-btn">
+              Jugar otra partida
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" id="change-config-btn">
+              Cambiar configuración
+            </button>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer></footer>
-    <script src="./main.js"></script>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Ciber Sudoku 2077 · Proyecto Académico (H1.2)</span>
+        <span>HTML · CSS · JS puro · 0 scripts de terceros</span>
+      </div>
+    </footer>
   </body>
 </html>
