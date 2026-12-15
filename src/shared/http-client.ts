@@ -1,4 +1,4 @@
-// Cliente HTTP genérico del frontend. Cada funcionalidad (por ejemplo src/tasks/task.api.ts)
+// Cliente HTTP genérico del frontend. Cada funcionalidad (por ejemplo src/games/game.api.ts)
 // lo usa para hablar con la API; aquí no hay nada de ninguna funcionalidad en particular.
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
