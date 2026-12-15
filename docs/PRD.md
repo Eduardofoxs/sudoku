@@ -73,45 +73,69 @@ Lo que NO vas a construir.
 
 ### 8. Modelo de datos
 
+El esquema relacional consta de **6 tablas** en PostgreSQL:
+
+- **`USERS`**: jugadores registrados, credenciales/perfil y rol.
+- **`PUZZLES`**: catálogo de tableros generados (dificultad, modo clásico o cubo, tablero inicial y solución).
+- **`GAMES`**: partidas iniciadas o guardadas por un usuario sobre un tablero (estado actual, notas en JSON, tiempo y estado de la partida).
+- **`MOVES`**: historial de jugadas y anotaciones realizadas en una partida (incluye la cara en modo cubo).
+- **`TAGS`**: etiquetas o colecciones para clasificar los retos (por ejemplo: `classic`, `cube-mode`, `daily`, `speedrun`).
+- **`PUZZLE_TAGS`**: tabla intermedia que resuelve la relación **muchos a muchos (N:M)** entre `PUZZLES` y `TAGS`.
+
 ```mermaid
 erDiagram
   USERS ||--o{ GAMES : juega
   PUZZLES ||--o{ GAMES : origina
   GAMES ||--o{ MOVES : registra
+  PUZZLES ||--o{ PUZZLE_TAGS : clasifica
+  TAGS ||--o{ PUZZLE_TAGS : agrupa
 
   USERS {
     int id PK
-    text username
-    text email
-    timestamptz creado_en
+    text username UK
+    text email UK
+    text password_hash
+    text role
+    timestamptz created_at
   }
   PUZZLES {
     int id PK
-    text dificultad
-    text modo
-    text tablero_inicial
-    text solucion
+    text difficulty
+    text mode
+    text initial_board
+    text solution
+    timestamptz created_at
   }
   GAMES {
     int id PK
     int user_id FK
     int puzzle_id FK
-    text estado_actual
-    text notas_json
-    int tiempo_segundos
-    text estado_partida
-    timestamptz actualizado_en
+    text current_board
+    text notes_json
+    int elapsed_seconds
+    text status
+    timestamptz updated_at
   }
   MOVES {
     int id PK
     int game_id FK
-    int fila
-    int columna
-    text cara_cubo
-    int valor_anterior
-    int valor_nuevo
-    boolean es_nota
-    timestamptz creado_en
+    int row_index
+    int col_index
+    text cube_face
+    int previous_value
+    int new_value
+    boolean is_note
+    timestamptz created_at
+  }
+  TAGS {
+    int id PK
+    text name UK
+    text slug UK
+  }
+  PUZZLE_TAGS {
+    int puzzle_id PK, FK
+    int tag_id PK, FK
+    timestamptz assigned_at
   }
 ```
 
