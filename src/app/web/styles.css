@@ -117,29 +117,44 @@ button.link {
   font-weight: 400;
 }
 
-.task-list {
+.item-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.task {
+.item-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
 }
 
-.task label {
-  flex: 1;
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
   margin: 0;
-  font-weight: 400;
 }
 
-.task.done label {
-  text-decoration: line-through;
+.stat-card {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.stat-card dt {
+  font-size: 0.85rem;
   color: var(--muted);
+}
+
+.stat-card dd {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .site-footer {
