@@ -26,9 +26,21 @@ function getPgErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
+function isMalformedJsonError(error: unknown): boolean {
+  return (
+    error instanceof SyntaxError &&
+    'status' in error &&
+    (error as { status?: unknown }).status === 400
+  );
+}
+
 const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof ZodError) {
     res.status(400).json({ error: 'Datos no válidos', issues: error.issues });
+    return;
+  }
+  if (isMalformedJsonError(error)) {
+    res.status(400).json({ error: 'JSON mal formado' });
     return;
   }
   const pgCode = getPgErrorCode(error);

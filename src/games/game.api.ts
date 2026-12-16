@@ -4,12 +4,21 @@ import type {
   CreateGameInput,
   CreateMoveInput,
   Game,
+  GameFilter,
   Move,
   UpdateGameInput,
 } from './game.model.ts';
 
 export const gameApi = {
-  list: () => request<Game[]>('/games'),
+  list: (filter?: Partial<GameFilter>) => {
+    const params = new URLSearchParams();
+    if (filter?.userId !== undefined) params.set('userId', String(filter.userId));
+    if (filter?.puzzleId !== undefined) params.set('puzzleId', String(filter.puzzleId));
+    if (filter?.status) params.set('status', filter.status);
+    if (filter?.limit !== undefined) params.set('limit', String(filter.limit));
+    const query = params.size > 0 ? `?${params.toString()}` : '';
+    return request<Game[]>(`/games${query}`);
+  },
   findById: (id: number) => request<Game>(`/games/${id}`),
   create: (input: CreateGameInput) =>
     request<Game>('/games', { method: 'POST', body: JSON.stringify(input) }),
