@@ -10,7 +10,7 @@ import { createGameRouter } from '../games/game.routes.ts';
 import { createPuzzleRepository } from '../puzzles/puzzle.repository.ts';
 import { createPuzzleRouter } from '../puzzles/puzzle.routes.ts';
 import type { Pool } from '../shared/db.ts';
-import { logger } from '../shared/logger.ts';
+import { createLogger, logger as defaultLogger, type Logger } from '../shared/logger.ts';
 import { createStatRepository } from '../stats/stat.repository.ts';
 import { createStatRouter } from '../stats/stat.routes.ts';
 import { createUserRepository } from '../users/user.repository.ts';
@@ -34,35 +34,45 @@ function isMalformedJsonError(error: unknown): boolean {
   );
 }
 
-const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-  if (error instanceof ZodError) {
-    res.status(400).json({ error: 'Datos no válidos', issues: error.issues });
-    return;
-  }
-  if (isMalformedJsonError(error)) {
-    res.status(400).json({ error: 'JSON mal formado' });
-    return;
-  }
-  const pgCode = getPgErrorCode(error);
-  if (pgCode === '23505') {
-    res.status(409).json({ error: 'El registro ya existe' });
-    return;
-  }
-  if (pgCode === '23503') {
-    res.status(400).json({ error: 'Referencia inválida a un registro relacionado' });
-    return;
-  }
-  logger.error('Error no controlado', error);
-  res.status(500).json({ error: 'Error interno del servidor' });
+function createErrorHandler(appLogger: Logger): ErrorRequestHandler {
+  return (error, _req, res, _next) => {
+    if (error instanceof ZodError) {
+      res.status(400).json({ error: 'Datos no válidos', issues: error.issues });
+      return;
+    }
+    if (isMalformedJsonError(error)) {
+      res.status(400).json({ error: 'JSON mal formado' });
+      return;
+    }
+    const pgCode = getPgErrorCode(error);
+    if (pgCode === '23505') {
+      res.status(409).json({ error: 'El registro ya existe' });
+      return;
+    }
+    if (pgCode === '23503') {
+      res.status(400).json({ error: 'Referencia inválida a un registro relacionado' });
+      return;
+    }
+    appLogger.error('Error no controlado', error);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  };
+}
+
+export type CreateAppOptions = {
+  pool: Pool;
+  debug?: boolean;
+  logger?: Logger;
 };
 
-export function createApp({ pool }: { pool: Pool }) {
+export function createApp({ pool, debug, logger }: CreateAppOptions) {
+  const appLogger =
+    logger ?? (debug !== undefined ? createLogger({ debug }) : defaultLogger);
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
 
   app.use((req, _res, next) => {
-    logger.debug(`${req.method} ${req.url}`);
+    appLogger.debug(`${req.method} ${req.url}`);
     next();
   });
 
@@ -89,6 +99,6 @@ export function createApp({ pool }: { pool: Pool }) {
     });
   }
 
-  app.use(errorHandler);
+  app.use(createErrorHandler(appLogger));
   return app;
 }
