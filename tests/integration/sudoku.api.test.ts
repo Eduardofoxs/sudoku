@@ -1,7 +1,7 @@
 // Pruebas de integración: API completa de Ciber Sudoku 2077 contra PostgreSQL REAL (app_test).
 // Requisito: la base debe estar corriendo →  docker compose up -d
 import request from 'supertest';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app/create-app.ts';
 import { createPool } from '../../src/shared/db.ts';
 
@@ -23,6 +23,11 @@ beforeEach(async () => {
   await pool.query(
     'TRUNCATE puzzle_tags, moves, games, puzzles, tags, users RESTART IDENTITY CASCADE',
   );
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 afterAll(async () => {
@@ -56,6 +61,25 @@ describe('API de Ciber Sudoku 2077', () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
+  });
+
+  it('emite logs DEBUG de peticiones solo en desarrollo y nunca en producción (H2.2)', async () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('DEBUG', 'true');
+    const devRes = await request(app).get('/api/health');
+    expect(devRes.status).toBe(200);
+    expect(logSpy).toHaveBeenCalledTimes(1);
+    expect(logSpy.mock.calls[0]?.[0]).toMatch(/DEBUG GET \/api\/health$/);
+
+    logSpy.mockClear();
+
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('DEBUG', 'true');
+    const prodRes = await request(app).get('/api/health');
+    expect(prodRes.status).toBe(200);
+    expect(logSpy).not.toHaveBeenCalled();
   });
 
   it('crea y consulta usuarios sin exponer el hash de contraseña', async () => {

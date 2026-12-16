@@ -3,15 +3,19 @@
 // por eso no hace falta compilar el backend.
 import { loadConfig } from '../shared/config.ts';
 import { createPool } from '../shared/db.ts';
+import { createLogger } from '../shared/logger.ts';
 import { createApp } from './create-app.ts';
-import { logger } from '../shared/logger.ts';
 
 const config = loadConfig();
+const appLogger = createLogger({ debug: config.debug });
 const pool = createPool(config.databaseUrl);
-const app = createApp({ pool });
+const app = createApp({ pool, logger: appLogger });
 
 const server = app.listen(config.port, () => {
-  logger.info(`API escuchando en http://localhost:${config.port}`);
+  appLogger.info(
+    `API escuchando en http://localhost:${config.port} (entorno: ${config.nodeEnv})`,
+  );
+  appLogger.debug('Modo DEBUG activo en desarrollo: se registrarán las peticiones entrantes.');
 });
 
 // ── Unidad 4: manejo de señales ────────────────────────────────────────────────
@@ -23,20 +27,20 @@ let closing = false;
 function shutdown(signal: NodeJS.Signals): void {
   if (closing) return;
   closing = true;
-  logger.info(`Recibida ${signal}: cerrando de forma ordenada…`);
+  appLogger.info(`Recibida ${signal}: cerrando de forma ordenada…`);
 
   // TODO H6.1: guarda aquí lo pendiente y cierra tus descriptores de archivo
   // (por ejemplo, el log de operaciones de H5.2) antes de terminar.
 
   server.close(async (error) => {
     await pool.end();
-    logger.info('Cierre limpio: conexiones y servidor cerrados.');
+    appLogger.info('Cierre limpio: conexiones y servidor cerrados.');
     process.exit(error ? 1 : 0);
   });
 
   // Si algo se queda colgado, salimos a la fuerza a los 10 segundos.
   setTimeout(() => {
-    logger.error('El cierre tardó demasiado; forzando la salida.');
+    appLogger.error('El cierre tardó demasiado; forzando la salida.');
     process.exit(1);
   }, 10_000).unref();
 }
