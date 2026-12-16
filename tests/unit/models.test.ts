@@ -1,6 +1,12 @@
 // Pruebas unitarias de los esquemas Zod y tipos de las funcionalidades de Ciber Sudoku 2077.
 import { describe, expect, it } from 'vitest';
-import { CreateGameInput, CreateMoveInput, UpdateGameInput } from '../../src/games/game.model.ts';
+import {
+  CreateGameInput,
+  CreateMoveInput,
+  GameFilter,
+  GameIdParam,
+  UpdateGameInput,
+} from '../../src/games/game.model.ts';
 import { PuzzleFilter, PuzzleInput } from '../../src/puzzles/puzzle.model.ts';
 import { StatsFilter } from '../../src/stats/stat.model.ts';
 import { CreateUserInput } from '../../src/users/user.model.ts';
@@ -97,11 +103,20 @@ describe('Modelos de Ciber Sudoku 2077 (Zod)', () => {
     });
   });
 
-  it('games: rechaza tiempos negativos o coordenadas fuera de rango', () => {
+  it('games: rechaza tiempos negativos, notas JSON inválidas o coordenadas fuera de rango', () => {
     expect(() =>
       UpdateGameInput.parse({
         currentBoard: VALID_BOARD,
         elapsedSeconds: -5,
+      }),
+    ).toThrow();
+
+    expect(() =>
+      CreateGameInput.parse({
+        userId: 1,
+        puzzleId: 1,
+        currentBoard: VALID_BOARD,
+        notesJson: '{json-invalido',
       }),
     ).toThrow();
 
@@ -112,6 +127,23 @@ describe('Modelos de Ciber Sudoku 2077 (Zod)', () => {
         newValue: 5,
       }),
     ).toThrow();
+  });
+
+  it('games: valida identificadores y filtros de listado con valores por defecto', () => {
+    expect(GameIdParam.parse('42')).toBe(42);
+    expect(() => GameIdParam.parse('0')).toThrow();
+    expect(() => GameIdParam.parse('-3')).toThrow();
+    expect(() => GameIdParam.parse('abc')).toThrow();
+    expect(() => GameIdParam.parse('999999999999')).toThrow();
+
+    expect(GameFilter.parse({})).toEqual({ limit: 100 });
+    expect(GameFilter.parse({ userId: '2', status: 'completed', limit: '15' })).toEqual({
+      userId: 2,
+      status: 'completed',
+      limit: 15,
+    });
+    expect(() => GameFilter.parse({ status: 'paused' })).toThrow();
+    expect(() => GameFilter.parse({ limit: '0' })).toThrow();
   });
 
   it('stats: convierte userId numérico en query y rechaza valores no positivos', () => {

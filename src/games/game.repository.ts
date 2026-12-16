@@ -5,6 +5,7 @@ import type {
   CreateMoveInput,
   CubeFace,
   Game,
+  GameFilter,
   GameStatus,
   Move,
   UpdateGameInput,
@@ -68,10 +69,30 @@ function toMove(row: MoveRow): Move {
 
 export function createGameRepository(pool: Pool) {
   return {
-    async list(limit = 100): Promise<Game[]> {
+    async list(filter: Partial<GameFilter> = {}): Promise<Game[]> {
+      const conditions: string[] = [];
+      const params: unknown[] = [];
+
+      if (filter.userId !== undefined) {
+        params.push(filter.userId);
+        conditions.push(`user_id = $${params.length}`);
+      }
+      if (filter.puzzleId !== undefined) {
+        params.push(filter.puzzleId);
+        conditions.push(`puzzle_id = $${params.length}`);
+      }
+      if (filter.status !== undefined) {
+        params.push(filter.status);
+        conditions.push(`status = $${params.length}`);
+      }
+
+      params.push(filter.limit ?? 100);
+      const limitParam = `$${params.length}`;
+      const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
       const { rows } = await pool.query<GameRow>(
-        `SELECT ${GAME_COLUMNS} FROM games ORDER BY updated_at DESC, id DESC LIMIT $1`,
-        [limit],
+        `SELECT ${GAME_COLUMNS} FROM games ${where} ORDER BY updated_at DESC, id DESC LIMIT ${limitParam}`,
+        params,
       );
       return rows.map(toGame);
     },
