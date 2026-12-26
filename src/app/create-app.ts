@@ -3,7 +3,7 @@
 // pruebas de integración pueden pasar la base de pruebas.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import express, { type ErrorRequestHandler } from 'express';
+import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 import { ZodError } from 'zod';
 import { createGameRepository } from '../games/game.repository.ts';
 import { createGameRouter } from '../games/game.routes.ts';
@@ -11,6 +11,7 @@ import { createPuzzleRepository } from '../puzzles/puzzle.repository.ts';
 import { createPuzzleRouter } from '../puzzles/puzzle.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { createLogger, logger as defaultLogger, type Logger } from '../shared/logger.ts';
+import type { OperationLog } from '../shared/operation-log.ts';
 import { createStatRepository } from '../stats/stat.repository.ts';
 import { createStatRouter } from '../stats/stat.routes.ts';
 import { createUserRepository } from '../users/user.repository.ts';
@@ -58,13 +59,78 @@ function createErrorHandler(appLogger: Logger): ErrorRequestHandler {
   };
 }
 
+function resolveWriteAction(method: string): string | undefined {
+  switch (method) {
+    case 'POST':
+      return 'create';
+    case 'PUT':
+    case 'PATCH':
+      return 'update';
+    case 'DELETE':
+      return 'delete';
+    default:
+      return undefined;
+  }
+}
+
+function parseApiTarget(requestPath: string): { entity: string; id?: number } | undefined {
+  if (!requestPath.startsWith('/api/')) {
+    return undefined;
+  }
+  const segments = requestPath.slice('/api/'.length).split('/').filter(Boolean);
+  const entity = segments[0];
+  if (!entity) {
+    return undefined;
+  }
+  const rawId = segments[1];
+  if (rawId !== undefined && /^[1-9]\d*$/.test(rawId)) {
+    const parsedId = Number(rawId);
+    if (Number.isSafeInteger(parsedId)) {
+      return { entity, id: parsedId };
+    }
+  }
+  return { entity };
+}
+
+function createOperationLogMiddleware(
+  operationLog: OperationLog,
+  appLogger: Logger,
+): RequestHandler {
+  return (req, res, next) => {
+    const action = resolveWriteAction(req.method);
+    const target = action ? parseApiTarget(req.path) : undefined;
+
+    if (action && target) {
+      res.on('finish', () => {
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          return;
+        }
+        const entry =
+          target.id !== undefined
+            ? { action, entity: target.entity, id: target.id }
+            : { action, entity: target.entity };
+        try {
+          operationLog.write(entry).catch((error: unknown) => {
+            appLogger.error('Error al escribir en el log de operaciones', error);
+          });
+        } catch (error: unknown) {
+          appLogger.error('Error al escribir en el log de operaciones', error);
+        }
+      });
+    }
+
+    next();
+  };
+}
+
 export type CreateAppOptions = {
   pool: Pool;
   debug?: boolean;
   logger?: Logger;
+  operationLog?: OperationLog;
 };
 
-export function createApp({ pool, debug, logger }: CreateAppOptions) {
+export function createApp({ pool, debug, logger, operationLog }: CreateAppOptions) {
   const appLogger =
     logger ?? (debug !== undefined ? createLogger({ debug }) : defaultLogger);
   const app = express();
@@ -75,6 +141,10 @@ export function createApp({ pool, debug, logger }: CreateAppOptions) {
     appLogger.debug(`${req.method} ${req.url}`);
     next();
   });
+
+  if (operationLog) {
+    app.use(createOperationLogMiddleware(operationLog, appLogger));
+  }
 
   app.get('/api/health', async (_req, res) => {
     await pool.query('SELECT 1');
