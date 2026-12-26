@@ -4,12 +4,14 @@
 import { loadConfig } from '../shared/config.ts';
 import { createPool } from '../shared/db.ts';
 import { createLogger } from '../shared/logger.ts';
+import { openOperationLog } from '../shared/operation-log.ts';
 import { createApp } from './create-app.ts';
 
 const config = loadConfig();
 const appLogger = createLogger({ debug: config.debug });
 const pool = createPool(config.databaseUrl);
-const app = createApp({ pool, logger: appLogger });
+const operationLog = await openOperationLog('data/operaciones.log');
+const app = createApp({ pool, logger: appLogger, operationLog });
 
 const server = app.listen(config.port, () => {
   appLogger.info(
@@ -29,12 +31,16 @@ function shutdown(signal: NodeJS.Signals): void {
   closing = true;
   appLogger.info(`Recibida ${signal}: cerrando de forma ordenada…`);
 
-  // TODO H6.1: guarda aquí lo pendiente y cierra tus descriptores de archivo
-  // (por ejemplo, el log de operaciones de H5.2) antes de terminar.
-
+  // Cerramos el servidor para terminar peticiones en curso, liberamos el descriptor
+  // del log de operaciones (H5.2) y cerramos el pool de PostgreSQL.
   server.close(async (error) => {
+    try {
+      await operationLog.close();
+    } catch (closeError) {
+      appLogger.error('Error al cerrar el log de operaciones', closeError);
+    }
     await pool.end();
-    appLogger.info('Cierre limpio: conexiones y servidor cerrados.');
+    appLogger.info('Cierre limpio: conexiones, log y servidor cerrados.');
     process.exit(error ? 1 : 0);
   });
 
