@@ -35,6 +35,17 @@ export const PuzzleFilter = z.object({
 
 export type PuzzleFilter = z.infer<typeof PuzzleFilter>;
 
+/** Cuerpo de la importación CSV: el contenido del archivo como texto (límite alineado con el JSON de la API). */
+export const PuzzleImportBody = z.object({
+  csv: z
+    .string()
+    .trim()
+    .min(1, 'El CSV no puede estar vacío')
+    .max(90_000, 'El CSV es demasiado grande (máximo 90000 caracteres)'),
+});
+
+export type PuzzleImportBody = z.infer<typeof PuzzleImportBody>;
+
 /** Etiqueta que agrupa o clasifica retos (relación N:M via `puzzle_tags`). */
 export type PuzzleTag = {
   id: number;
@@ -50,4 +61,18 @@ export type Puzzle = {
   initialBoard: string;
   solution: string;
   createdAt: string;
+};
+
+/** Error de una fila del CSV importado (`row` empieza en 1 con la primera fila de datos). */
+export type PuzzleImportError = {
+  row: number;
+  message: string;
+};
+
+/** Resumen que devuelve la API tras importar un CSV. */
+export type PuzzleImportResult = {
+  imported: number;
+  failed: number;
+  errors: PuzzleImportError[];
+  puzzles: Puzzle[];
 };

@@ -117,6 +117,29 @@ button.link {
   margin-bottom: 14px;
 }
 
+.csv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.csv-file {
+  display: block;
+  margin: 0;
+  font-weight: 400;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .stack-badge {
   display: inline-block;
   min-width: 1.5em;

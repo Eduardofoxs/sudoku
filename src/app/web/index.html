@@ -53,6 +53,16 @@
         <ul id="puzzles-list" class="item-list"></ul>
         <p id="puzzles-empty" class="muted" hidden>Todavía no hay retos registrados.</p>
         <p id="puzzles-error" class="error" role="alert"></p>
+
+        <div class="csv-controls">
+          <button id="puzzles-export-btn" type="button">Exportar CSV</button>
+          <label class="csv-file" for="puzzles-import-file">
+            <span class="visually-hidden">Archivo CSV de retos</span>
+            <input id="puzzles-import-file" type="file" accept=".csv,text/csv" />
+          </label>
+          <button id="puzzles-import-btn" type="button">Importar CSV</button>
+        </div>
+        <p id="puzzles-csv-status" class="muted" aria-live="polite"></p>
       </section>
 
       <section aria-labelledby="games-title">
