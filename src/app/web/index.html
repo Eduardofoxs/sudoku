@@ -15,6 +15,33 @@
     </header>
 
     <main>
+      <section aria-labelledby="board-title">
+        <h2 id="board-title">Tablero de Sudoku 9×9</h2>
+        <p class="muted board-hint">
+          Edita las celdas vacías con dígitos del 1 al 9 (0 o Retroceso para borrar). Usa
+          <strong>Ctrl+Z</strong> para deshacer y <strong>Ctrl+Y</strong> para rehacer.
+        </p>
+
+        <div class="board-controls">
+          <button id="undo-btn" type="button" disabled>
+            Deshacer (Ctrl+Z) <span id="undo-count" class="stack-badge">0</span>
+          </button>
+          <button id="redo-btn" type="button" disabled>
+            Rehacer (Ctrl+Y) <span id="redo-count" class="stack-badge">0</span>
+          </button>
+        </div>
+
+        <div
+          id="sudoku-board"
+          class="sudoku-board"
+          role="grid"
+          aria-label="Tablero interactivo de Sudoku 9 por 9"
+        ></div>
+        <p id="history-status" class="history-status" aria-live="polite">
+          Selecciona una celda vacía e ingresa un número del 1 al 9.
+        </p>
+      </section>
+
       <section aria-labelledby="stats-title">
         <h2 id="stats-title">Estadísticas</h2>
         <dl id="stats-summary" class="stats-grid"></dl>
